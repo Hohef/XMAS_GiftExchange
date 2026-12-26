@@ -1,0 +1,11 @@
+# Private settings: password and email addresses
+.env
+.env.*
+
+# Old backups, some of which contain a password and email addresses
+*.bak*
+
+__pycache__/
+
+# Saved draws, which show who gives to whom
+/[0-9][0-9][0-9][0-9]/
