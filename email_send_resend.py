@@ -1,5 +1,5 @@
 """
-claude_resend_all.py
+email_send_resend.py
 
 Emails each participant their gift exchange selections, using the
 ``<year>/<Person>_gifting_<year>.txt`` files saved by xmas_selector.py.
@@ -11,9 +11,9 @@ Expected file contents:
     Person3 also Person5
 
 Usage:
-    python claude_resend_all.py                 email this year's selections
-    python claude_resend_all.py --year 2027     email a specific year
-    python claude_resend_all.py --test          list who would be emailed; send nothing
+    python email_send_resend.py                 email this year's selections
+    python email_send_resend.py --year 2027     email a specific year
+    python email_send_resend.py --test          list who would be emailed; send nothing
 
 Private settings are kept in a file named .env in the same folder, each on a
 single line:

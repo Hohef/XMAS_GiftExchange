@@ -6,7 +6,7 @@ repeats from the previous two years. See README.md for usage and arguments.
 ## Layout
 
 - `xmas_selector.py`: main program. Reads history, draws, saves, and handles all arguments.
-- `claude_resend_all.py`: imported by the selector as `mailer`. Reads `.env`, parses
+- `email_send_resend.py`: imported by the selector as `mailer`. Reads `.env`, parses
   gifting files, and builds, previews and sends emails. Also runs on its own to email everyone.
 - `email_module.py`: thin SMTP wrapper.
 - `<year>/`: saved draws. These are real data and the history for later draws. They are
@@ -20,7 +20,7 @@ repeats from the previous two years. See README.md for usage and arguments.
 - Never put real names or addresses in tracked files or commit messages. Use Peanuts
   characters (Charlie, Lucy, Linus, Sally, Schroeder) in examples.
 - Never send real email while testing. `--email` (without `--test`), `--resend` and
-  `claude_resend_all.py` (without `--test`) all send to real people.
+  `email_send_resend.py` (without `--test`) all send to real people.
 - Never run a draw with `--force`, or edit a year folder, unless the user asks. The
   default year is the current one, which may already have a real draw.
 - The person running the program usually takes part. Normal runs must not show

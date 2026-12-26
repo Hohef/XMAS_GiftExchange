@@ -40,7 +40,7 @@ from datetime import date
 from pathlib import Path
 
 # Local module that sends the emails
-import claude_resend_all as mailer
+import email_send_resend as mailer
 
 GIFTS_EACH = 2       # The output file format is written for exactly two gifts
 HISTORY_YEARS = 2    # How many previous years may not be repeated
@@ -317,7 +317,7 @@ def main():
         print(f"Saved the {args.year} selections for {len(participants)} people in {folder}")
         if args.email and not email_all(folder, args.year):
             print("The draw is saved, but not every email was sent. Use --resend NAME for "
-                  f"one person, or claude_resend_all.py --year {args.year} for everyone.",
+                  f"one person, or email_send_resend.py --year {args.year} for everyone.",
                   file=sys.stderr)
             return 1
     except (GiftExchangeError, mailer.GiftingParseError, mailer.SettingsError, OSError) as error:

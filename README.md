@@ -69,10 +69,10 @@ python xmas_selector.py --list --year 2026            # show the 2026 draw
 
 ### Emailing everyone again
 
-`claude_resend_all.py` emails everyone their saved selection without a new draw:
+`email_send_resend.py` emails everyone their saved selection without a new draw:
 
 ```
-python claude_resend_all.py [--year YEAR] [--test]
+python email_send_resend.py [--year YEAR] [--test]
 ```
 
 Here `--test` lists who would be emailed, without sending anything.
