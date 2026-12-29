@@ -24,7 +24,7 @@ repeats from the previous two years. See README.md for usage and arguments.
 - Never run a draw with `--force`, or edit a year folder, unless the user asks. The
   default year is the current one, which may already have a real draw.
 - The person running the program usually takes part. Normal runs must not show
-  selections; only `--test` and `--list` may.
+  selections; only `--test` and `--list` may. `--remaining` shows allowed recipients only.
 
 ## Behaviour to keep
 

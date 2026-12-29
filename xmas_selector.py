@@ -19,6 +19,7 @@ Usage:
     python xmas_selector.py --test          show a sample draw; save nothing
     python xmas_selector.py --test --email  show the emails for a sample draw; send nothing
     python xmas_selector.py --list          show the saved draw for the year
+    python xmas_selector.py --remaining     show who each person may give to
     python xmas_selector.py --force --email replace the draw and email everyone
     python xmas_selector.py --resend Lucy   email Lucy their saved selection again
 
@@ -30,6 +31,8 @@ line: {"Name": "email address", ...}. Spell names as in earlier summaries.
 
 Selections are only printed by --test and --list. --list shows the real draw.
 --test draws again at random each time, so it does not reveal a later real draw.
+--remaining shows the choices before a draw, but people left out of someone's list
+are those they gave to in the previous two years.
 """
 
 import argparse
@@ -194,8 +197,8 @@ def write_lines(path, lines):
         file.write("\n".join(lines) + "\n")
 
 
-def make_selection(base_dir, year, participants, rng=None):
-    """Draw and check a selection without saving it."""
+def find_allowed(base_dir, year, participants):
+    """Return {giver: [everyone they may give to]} using the history on file."""
     if len(set(participants)) != len(participants):
         raise GiftExchangeError("The participant list contains a duplicate name.")
 
@@ -207,7 +210,12 @@ def make_selection(base_dir, year, participants, rng=None):
             print(f"Not in the {previous} summary, so no limits from that year: "
                   f"{', '.join(missing)}")
 
-    allowed = allowed_recipients(participants, history)
+    return allowed_recipients(participants, history)
+
+
+def make_selection(base_dir, year, participants, rng=None):
+    """Draw and check a selection without saving it."""
+    allowed = find_allowed(base_dir, year, participants)
     result = draw(allowed, rng or random.SystemRandom())
     check_result(result, allowed)
     return result
@@ -274,6 +282,14 @@ def list_selection(base_dir, year):
             print(f"  {line.strip()}")
 
 
+def list_remaining(base_dir, year, participants):
+    """Print everyone each participant may give to, before any draw is made."""
+    allowed = find_allowed(base_dir, year, participants)
+    print(f"Available recipients for {year}:")
+    for giver, recipients in allowed.items():
+        print(f"  {giver} can give to {', '.join(recipients) or 'nobody'}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Draw names for the Christmas gift exchange.")
     parser.add_argument("--year", type=int, default=date.today().year,
@@ -285,14 +301,16 @@ def main():
                       help="show a sample selection on screen without saving anything")
     mode.add_argument("--list", action="store_true",
                       help="show the saved selection for the year on screen")
+    mode.add_argument("--remaining", action="store_true",
+                      help="show who each person may give to that year, without a draw")
     mode.add_argument("--resend", metavar="NAME",
                       help="email one person their saved selection again, without a new draw")
     parser.add_argument("--email", action="store_true",
                         help="email everyone their selection after the draw is saved; "
                              "with --test, show the emails without sending them")
     args = parser.parse_args()
-    if args.email and (args.list or args.resend is not None):
-        parser.error("--email cannot be used with --list or --resend")
+    if args.email and (args.list or args.remaining or args.resend is not None):
+        parser.error("--email cannot be used with --list, --remaining or --resend")
 
     try:
         if args.list:
@@ -301,6 +319,9 @@ def main():
         if args.resend is not None:
             return 0 if resend(BASE_DIR, args.year, args.resend) else 1
         participants = mailer.load_participants()
+        if args.remaining:
+            list_remaining(BASE_DIR, args.year, list(participants))
+            return 0
         if args.email:
             check_addresses(participants)
         if args.test:

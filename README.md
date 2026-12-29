@@ -35,7 +35,7 @@ keep your own copies. Later draws need the last two year folders to avoid repeat
 ## Usage
 
 ```
-python xmas_selector.py [--year YEAR] [--force | --test | --list | --resend NAME] [--email]
+python xmas_selector.py [--year YEAR] [--force | --test | --list | --remaining | --resend NAME] [--email]
 ```
 
 With no arguments, it draws for the current year and saves the result. It will not
@@ -47,12 +47,13 @@ replace a draw that already exists unless `--force` is given.
 | `--force` | Replace the existing draw for that year. |
 | `--test` | Show a sample draw on screen. Nothing is saved. |
 | `--list` | Show the saved draw for the year on screen. |
+| `--remaining` | Show everyone each person may give to that year, given the previous two years. No draw is made and nothing is saved. |
 | `--resend NAME` | Email one person their saved selection again, without a new draw. |
 | `--email` | Email everyone after the draw is saved. With `--test`, show the emails on screen without sending them. |
 | `-h`, `--help` | Show help. |
 
-`--force`, `--test`, `--list` and `--resend` cannot be combined with each other.
-`--email` cannot be combined with `--list` or `--resend`.
+`--force`, `--test`, `--list`, `--remaining` and `--resend` cannot be combined with
+each other. `--email` cannot be combined with `--list`, `--remaining` or `--resend`.
 
 ### Examples
 
@@ -63,9 +64,11 @@ python xmas_selector.py --year 2027 --email           # draw, save and email eve
 python xmas_selector.py --year 2027 --force --email   # redo the draw and email everyone
 python xmas_selector.py --year 2027 --resend Lucy     # email Lucy again
 python xmas_selector.py --list --year 2026            # show the 2026 draw
+python xmas_selector.py --remaining --year 2027       # show who each person may give to
 ```
 
 `--list` shows the real selections, which spoils the surprise if you are taking part.
+`--remaining` gives hints about past draws, because it leaves out recent recipients.
 
 ### Emailing everyone again
 
