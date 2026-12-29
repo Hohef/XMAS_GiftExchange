@@ -32,6 +32,8 @@ repeats from the previous two years. See README.md for usage and arguments.
   `<Name>_gifting_<year>.txt`, the "also" lines name the recipient's other giver.
 - History comes only from `<year>_summary.txt` for the previous two years. A missing
   year is a warning, not an error.
+- A `reset` line (first line of a summary made with `--reset`) means later draws use that
+  year's gifts but read no year before it.
 - `draw()` uses augmenting paths, so it finds a draw whenever one exists. Don't replace
   it with retry loops, which cannot tell when a draw is impossible.
 - Validate everything (participants, addresses, existing draw) before saving, because

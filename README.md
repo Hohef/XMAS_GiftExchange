@@ -35,7 +35,7 @@ keep your own copies. Later draws need the last two year folders to avoid repeat
 ## Usage
 
 ```
-python xmas_selector.py [--year YEAR] [--force | --test | --list | --remaining | --resend NAME] [--email]
+python xmas_selector.py [--year YEAR] [--force | --test | --list | --remaining | --resend NAME] [--email] [--reset]
 ```
 
 With no arguments, it draws for the current year and saves the result. It will not
@@ -50,10 +50,12 @@ replace a draw that already exists unless `--force` is given.
 | `--remaining` | Show everyone each person may give to that year, given the previous two years. No draw is made and nothing is saved. |
 | `--resend NAME` | Email one person their saved selection again, without a new draw. |
 | `--email` | Email everyone after the draw is saved. With `--test`, show the emails on screen without sending them. |
+| `--reset` | Start fresh: ignore all previous years for this draw, and have later draws ignore the years before it. |
 | `-h`, `--help` | Show help. |
 
 `--force`, `--test`, `--list`, `--remaining` and `--resend` cannot be combined with
 each other. `--email` cannot be combined with `--list`, `--remaining` or `--resend`.
+`--reset` cannot be combined with `--list` or `--resend`.
 
 ### Examples
 
@@ -62,6 +64,7 @@ python xmas_selector.py --test --year 2027            # try a draw
 python xmas_selector.py --test --email --year 2027    # preview the emails
 python xmas_selector.py --year 2027 --email           # draw, save and email everyone
 python xmas_selector.py --year 2027 --force --email   # redo the draw and email everyone
+python xmas_selector.py --year 2027 --reset           # draw without using past years
 python xmas_selector.py --year 2027 --resend Lucy     # email Lucy again
 python xmas_selector.py --list --year 2026            # show the 2026 draw
 python xmas_selector.py --remaining --year 2027       # show who each person may give to
@@ -69,6 +72,15 @@ python xmas_selector.py --remaining --year 2027       # show who each person may
 
 `--list` shows the real selections, which spoils the surprise if you are taking part.
 `--remaining` gives hints about past draws, because it leaves out recent recipients.
+
+### Starting fresh
+
+`--reset` lets anyone give to anyone else, whatever happened in earlier years. It
+does not replace an existing draw unless `--force` is also given.
+
+The summary of a reset draw starts with the line `reset`. Later draws still avoid
+repeating gifts from the reset year, but do not read any year before it. For example,
+after a reset in 2027, the 2028 draw uses only 2027, and the 2029 draw uses 2027 and 2028.
 
 ### Emailing everyone again
 

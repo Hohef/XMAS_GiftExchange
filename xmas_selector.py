@@ -8,6 +8,9 @@ the previous two years.
 History is read from <year>/<year>_summary.txt. A participant who does not
 appear in a year's summary has no restrictions from that year.
 
+A draw made with --reset ignores all previous years, and its summary starts with
+the line "reset". Later draws read back to that year but no further.
+
 Results are written to a folder named for the year:
     <year>/<year>_summary.txt            one line per giver
     <year>/<Name>_gifting_<year>.txt     one file per giver, to be sent to them
@@ -16,6 +19,7 @@ Usage:
     python xmas_selector.py                 draw for the current year
     python xmas_selector.py --year 2027     draw for a specific year
     python xmas_selector.py --force         replace a draw that already exists
+    python xmas_selector.py --reset         draw without using any previous years
     python xmas_selector.py --test          show a sample draw; save nothing
     python xmas_selector.py --test --email  show the emails for a sample draw; send nothing
     python xmas_selector.py --list          show the saved draw for the year
@@ -47,6 +51,7 @@ import email_send_resend as mailer
 
 GIFTS_EACH = 2       # The output file format is written for exactly two gifts
 HISTORY_YEARS = 2    # How many previous years may not be repeated
+RESET_MARKER = "reset"   # Summary line meaning "ignore the years before this one"
 
 # Printed between emails by --test --email
 EMAIL_SEPARATOR = "\n\n\n------------------------\n\n\n"
@@ -69,7 +74,7 @@ def read_summary(path):
     lines = path.read_text(encoding="utf-8-sig").splitlines()
     for number, line in enumerate(lines, start=1):
         line = line.strip()
-        if not line:
+        if not line or line.lower() == RESET_MARKER:
             continue
         match = SUMMARY_LINE.fullmatch(line)
         if not match:
@@ -79,13 +84,24 @@ def read_summary(path):
     return given
 
 
+def is_reset(path):
+    """Return True if a summary says the years before it should be ignored."""
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
+    return any(line.strip().lower() == RESET_MARKER for line in lines)
+
+
 def load_history(base_dir, year):
-    """Return {previous_year: {giver: {recipients}}} for the years on file."""
+    """Return {previous_year: {giver: {recipients}}} for the years that count.
+
+    Works back from the most recent year and stops after a reset year.
+    """
     history = {}
-    for previous in range(year - HISTORY_YEARS, year):
+    for previous in range(year - 1, year - HISTORY_YEARS - 1, -1):
         path = summary_path(base_dir, previous)
         if path.is_file():
             history[previous] = read_summary(path)
+            if is_reset(path):
+                break
         else:
             print(f"Warning: {path} not found, so {previous} gifts may be repeated.",
                   file=sys.stderr)
@@ -171,7 +187,7 @@ def other_giver(result, recipient, giver):
                 if recipient in recipients and name != giver)
 
 
-def save_results(base_dir, year, result):
+def save_results(base_dir, year, result, reset=False):
     """Write the summary and one file per giver; return the folder."""
     folder = base_dir / str(year)
     folder.mkdir(exist_ok=True)
@@ -180,7 +196,7 @@ def save_results(base_dir, year, result):
     for old_file in folder.glob(f"*_gifting_{year}.txt"):
         old_file.unlink()
 
-    summary = []
+    summary = [RESET_MARKER] if reset else []
     for giver, (first, second) in result.items():
         line = f"{giver} gives gift to {first} and {second}"
         summary.append(line)
@@ -197,12 +213,12 @@ def write_lines(path, lines):
         file.write("\n".join(lines) + "\n")
 
 
-def find_allowed(base_dir, year, participants):
-    """Return {giver: [everyone they may give to]} using the history on file."""
+def find_allowed(base_dir, year, participants, reset=False):
+    """Return {giver: [everyone they may give to]}, ignoring history on a reset."""
     if len(set(participants)) != len(participants):
         raise GiftExchangeError("The participant list contains a duplicate name.")
 
-    history = load_history(base_dir, year)
+    history = {} if reset else load_history(base_dir, year)
     for previous, given in history.items():
         # Also makes a misspelled name easy to notice
         missing = [name for name in participants if name not in given]
@@ -213,15 +229,15 @@ def find_allowed(base_dir, year, participants):
     return allowed_recipients(participants, history)
 
 
-def make_selection(base_dir, year, participants, rng=None):
+def make_selection(base_dir, year, participants, rng=None, reset=False):
     """Draw and check a selection without saving it."""
-    allowed = find_allowed(base_dir, year, participants)
+    allowed = find_allowed(base_dir, year, participants, reset)
     result = draw(allowed, rng or random.SystemRandom())
     check_result(result, allowed)
     return result
 
 
-def run(base_dir, year, participants, force=False, rng=None):
+def run(base_dir, year, participants, force=False, rng=None, reset=False):
     """Draw a selection and save it; return the folder."""
     folder = base_dir / str(year)
     already_drawn = summary_path(base_dir, year).exists() or any(
@@ -231,8 +247,8 @@ def run(base_dir, year, participants, force=False, rng=None):
             f"A {year} selection already exists in {folder}. "
             "Use --year for a different year, or --force to replace it.")
 
-    result = make_selection(base_dir, year, participants, rng)
-    return save_results(base_dir, year, result)
+    result = make_selection(base_dir, year, participants, rng, reset)
+    return save_results(base_dir, year, result, reset)
 
 
 def check_addresses(participants):
@@ -276,15 +292,16 @@ def list_selection(base_dir, year):
     if not path.is_file():
         print("No selection has been generated for this year")
         return
-    print(f"Selection for {year}:")
+    note = " (reset: earlier years were ignored)" if is_reset(path) else ""
+    print(f"Selection for {year}{note}:")
     for line in path.read_text(encoding="utf-8-sig").splitlines():
-        if line.strip():
+        if line.strip() and line.strip().lower() != RESET_MARKER:
             print(f"  {line.strip()}")
 
 
-def list_remaining(base_dir, year, participants):
+def list_remaining(base_dir, year, participants, reset=False):
     """Print everyone each participant may give to, before any draw is made."""
-    allowed = find_allowed(base_dir, year, participants)
+    allowed = find_allowed(base_dir, year, participants, reset)
     print(f"Available recipients for {year}:")
     for giver, recipients in allowed.items():
         print(f"  {giver} can give to {', '.join(recipients) or 'nobody'}")
@@ -308,9 +325,14 @@ def main():
     parser.add_argument("--email", action="store_true",
                         help="email everyone their selection after the draw is saved; "
                              "with --test, show the emails without sending them")
+    parser.add_argument("--reset", action="store_true",
+                        help="start fresh: ignore all previous years, and have later "
+                             "draws ignore the years before this one")
     args = parser.parse_args()
     if args.email and (args.list or args.remaining or args.resend is not None):
         parser.error("--email cannot be used with --list, --remaining or --resend")
+    if args.reset and (args.list or args.resend is not None):
+        parser.error("--reset cannot be used with --list or --resend")
 
     try:
         if args.list:
@@ -320,12 +342,12 @@ def main():
             return 0 if resend(BASE_DIR, args.year, args.resend) else 1
         participants = mailer.load_participants()
         if args.remaining:
-            list_remaining(BASE_DIR, args.year, list(participants))
+            list_remaining(BASE_DIR, args.year, list(participants), args.reset)
             return 0
         if args.email:
             check_addresses(participants)
         if args.test:
-            result = make_selection(BASE_DIR, args.year, list(participants))
+            result = make_selection(BASE_DIR, args.year, list(participants), reset=args.reset)
             if args.email:
                 print(f"TEST emails for {args.year} (nothing saved or sent):\n")
                 preview_emails(result, args.year)
@@ -334,7 +356,8 @@ def main():
             for giver, (first, second) in result.items():
                 print(f"  {giver} gives gift to {first} and {second}")
             return 0
-        folder = run(BASE_DIR, args.year, list(participants), args.force)
+        folder = run(BASE_DIR, args.year, list(participants), args.force,
+                     reset=args.reset)
         print(f"Saved the {args.year} selections for {len(participants)} people in {folder}")
         if args.email and not email_all(folder, args.year):
             print("The draw is saved, but not every email was sent. Use --resend NAME for "
