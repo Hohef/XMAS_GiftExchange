@@ -3,7 +3,7 @@ Christmas gift exchange selector.
 
 Every participant gives a gift to two different people and receives a gift from
 two different people. Nobody gives to themselves or to anyone they gave to in
-the previous two years.
+the previous three years.
 
 History is read from <year>/<year>_summary.txt. A participant who does not
 appear in a year's summary has no restrictions from that year.
@@ -36,7 +36,7 @@ line: {"Name": "email address", ...}. Spell names as in earlier summaries.
 Selections are only printed by --test and --list. --list shows the real draw.
 --test draws again at random each time, so it does not reveal a later real draw.
 --remaining shows the choices before a draw, but people left out of someone's list
-are those they gave to in the previous two years.
+are those they gave to in the previous three years.
 """
 
 import argparse
@@ -50,7 +50,7 @@ from pathlib import Path
 import email_send_resend as mailer
 
 GIFTS_EACH = 2       # The output file format is written for exactly two gifts
-HISTORY_YEARS = 2    # How many previous years may not be repeated
+HISTORY_YEARS = 3    # How many previous years may not be repeated
 RESET_MARKER = "reset"   # Summary line meaning "ignore the years before this one"
 
 # Printed between emails by --test --email
@@ -159,7 +159,8 @@ def draw(allowed, rng):
         if not add_gift(giver, set()):
             raise GiftExchangeError(
                 "No valid selection exists for these participants and the last "
-                f"{HISTORY_YEARS} years of gifts. Try adding participants.")
+                f"{HISTORY_YEARS} years of gifts. Try adding participants, "
+                "or use --reset to ignore past years.")
 
     result = {}
     for giver, recipients in gives.items():

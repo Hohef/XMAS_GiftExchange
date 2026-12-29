@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Family gift exchange: everyone gives to two people and receives from two, with no
-repeats from the previous two years. See README.md for usage and arguments.
+repeats from the previous three years. See README.md for usage and arguments.
 
 ## Layout
 
@@ -30,7 +30,7 @@ repeats from the previous two years. See README.md for usage and arguments.
 
 - File formats must match the 2026 folder exactly (UTF-8, LF line endings). In
   `<Name>_gifting_<year>.txt`, the "also" lines name the recipient's other giver.
-- History comes only from `<year>_summary.txt` for the previous two years. A missing
+- History comes only from `<year>_summary.txt` for the previous three years. A missing
   year is a warning, not an error.
 - A `reset` line (first line of a summary made with `--reset`) means later draws use that
   year's gifts but read no year before it.
