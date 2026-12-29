@@ -5,12 +5,11 @@ people and receives a gift from two different people.
 
 - The draw is random.
 - Nobody gives to themselves.
-- Nobody gives to a person they gave to in any of the previous three years.
+- Nobody gives to a person they gave to in either of the previous two years.
 - Someone who is not in a previous year's summary has no limits from that year.
 
-If no draw can satisfy the rules, the program says so and saves nothing. Small groups
-run out of choices: with three full years of history, eight people always do. Use
-`--reset` to start fresh (see below).
+If no draw can satisfy the rules, the program says so and saves nothing. If that
+happens, add participants or use `--reset` to start fresh (see below).
 
 ## Setup
 
@@ -32,7 +31,7 @@ run out of choices: with three full years of history, eight people always do. Us
    - Environment variables with the same names take priority over the file.
 
 `.env` and the year folders hold private information and are excluded from git, so
-keep your own copies. Later draws need the last three year folders to avoid repeats.
+keep your own copies. Later draws need the last two year folders to avoid repeats.
 
 ## Usage
 
@@ -49,7 +48,7 @@ replace a draw that already exists unless `--force` is given.
 | `--force` | Replace the existing draw for that year. |
 | `--test` | Show a sample draw on screen. Nothing is saved. |
 | `--list` | Show the saved draw for the year on screen. |
-| `--remaining` | Show everyone each person may give to that year, given the previous three years. No draw is made and nothing is saved. |
+| `--remaining` | Show everyone each person may give to that year, given the previous two years. No draw is made and nothing is saved. |
 | `--resend NAME` | Email one person their saved selection again, without a new draw. |
 | `--email` | Email everyone after the draw is saved. With `--test`, show the emails on screen without sending them. |
 | `--reset` | Start fresh: ignore all previous years for this draw, and have later draws ignore the years before it. |
